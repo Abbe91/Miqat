@@ -38,13 +38,15 @@ export type State = {
   rounds: number;
   dhikr: number;
   lastRead: { sura: number; verse: number } | null;
+  /** Show the translated meaning under each verse, once it has been downloaded. */
+  meaning: boolean;
 };
 const KEY = 'miqat.v1';
 const initial = (): State => ({
   lang: getLocales()[0]?.languageCode === 'sv' ? 'sv' : getLocales()[0]?.languageCode === 'ar' ? 'ar' : 'en',
   city: 0, gps: null, method: 0, rule: 0, hanafi: false,
   adjust: [0, 0, 0, 0, 0, 0], alerts: [0, 2, 0, 0, 0, 0], voice: 0, loud: false, before: 0, hijriShift: 0, prayed: {}, suhoor: 0, fasts: {}, khatma: { juz: [], done: 0 }, said: { day: '', n: {} },
-  count: 0, rounds: 0, dhikr: 0, lastRead: null,
+  count: 0, rounds: 0, dhikr: 0, lastRead: null, meaning: true,
 });
 
 type Store = { s: State; set: (patch: Partial<State>) => void };

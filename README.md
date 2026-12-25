@@ -47,4 +47,4 @@ npx eas-cli@latest build --profile production --platform all      # نسخ ال�
 
 ## المصادر
 
-Adhan (MIT). نص القرآن من QuranEnc.com عبر quran-json (CC BY-SA 4.0)، وما بيتعدل. أذكار الصباح والمساء من Seen Arabic (MIT). الأذان بصوت أحمد خلف (CC BY 4.0)، معدّل مستوى الصوت. خطوط Readex Pro وAmiri Quran (OFL).
+Adhan (MIT). نص القرآن من QuranEnc.com عبر quran-json (CC BY-SA 4.0)، وما بيتعدل. ترجمة المعاني (سويدي وإنجليزي) لمركز رواد الترجمة من QuranEnc.com: التطبيق بينزّلها من عندهم لما القارئ يطلبها، وبيسأل كل أسبوع عن إصدار جديد. شروطهم: ما بيتغير النص ولا الحواشي، بينذكر المصدر ورقم الإصدار، وما بتنحط إعلانات غير لائقة جنبها. أذكار الصباح والمساء من Seen Arabic (MIT). الأذان بصوت أحمد خلف (CC BY 4.0)، معدّل مستوى الصوت. خطوط Readex Pro وAmiri Quran (OFL).

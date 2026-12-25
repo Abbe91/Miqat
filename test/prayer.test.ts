@@ -10,6 +10,7 @@ import { EXCUSED, dayKey, flip, share, streak, type Prayed } from '../src/lib/tr
 import { DUAS_EN, EN } from '../src/lib/adhkar-en';
 import { STR } from '../src/lib/i18n';
 import { QURAN } from '../src/lib/content';
+import { parseTranslation } from '../src/lib/quranenc';
 import { widgetData } from '../src/lib/widget';
 import quran from '../src/data/quran.json';
 
@@ -184,4 +185,26 @@ test('English covers everything the others do', () => {
   const shape = (o: object) => Object.entries(o).map(([k, v]) => `${k}:${Array.isArray(v) ? v.length : typeof v}`).sort();
   assert.deepEqual(shape(STR.en), shape(STR.ar));
   assert.deepEqual(shape(STR.sv), shape(STR.ar));
+});
+
+/** A file laid out like QuranEnc's: a block of comments, the header, then every verse. */
+const file = (row: (s: number, a: number) => string) =>
+  '\uFEFF"# Title: don\'t change, ""quoted"""\r\n# Source: https://quranenc.com, V1.0\r\nid,sura,aya,translation,footnotes\r\n' + QURAN.flatMap((s) => s.v.map((_, i) => row(s.n, i + 1))).filter(Boolean).join('\r\n') + '\r\n';
+const counts = QURAN.map((s) => s.v.length);
+test('translation file: every verse, with commas, quotes and notes over several lines kept', () => {
+  const t = parseTranslation(file((s, a) => (s === 2 && a === 3 ? '10,2,3,"He said: ""Yes, 3""[1]","[1] One.\n[2] Two, more."' : `0,${s},${a},v${s}-${a},`)), counts);
+  assert.equal(t.flat().length, 6236);
+  assert.deepEqual(t[1][2], { t: 'He said: "Yes, 3"[1]', f: '[1] One.\n[2] Two, more.' });
+  assert.deepEqual(t[113][5], { t: 'v114-6', f: '' });
+});
+test('translation file: verse numbers go only when the whole file has them', () => {
+  assert.equal(parseTranslation(file((s, a) => `0,${s},${a},(${a}) text,`), counts)[1][254].t, 'text');
+  assert.equal(parseTranslation(file((s, a) => `0,${s},${a},${s === 2 && a === 7 ? '7. text' : 'text'},`), counts)[1][6].t, '7. text');
+});
+test('translation file: anything incomplete is refused', () => {
+  const ok = (s: number, a: number) => `0,${s},${a},x,`;
+  assert.throws(() => parseTranslation(file((s, a) => (s === 5 && a === 9 ? '' : ok(s, a))), counts));
+  assert.throws(() => parseTranslation(file((s, a) => (s === 114 && a === 6 ? '' : ok(s, a))), counts));
+  assert.throws(() => parseTranslation(file((s, a) => (s === 2 ? `0,2,${a},,` : ok(s, a))), counts));
+  assert.throws(() => parseTranslation('<html>Not found</html>', counts));
 });
