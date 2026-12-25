@@ -11,6 +11,7 @@ import { DUAS_EN, EN } from '../src/lib/adhkar-en';
 import { STR } from '../src/lib/i18n';
 import { QURAN } from '../src/lib/content';
 import { parseTranslation } from '../src/lib/quranenc';
+import { disturbed, ease, headingOf } from '../src/lib/compass';
 import { widgetData } from '../src/lib/widget';
 import quran from '../src/data/quran.json';
 
@@ -207,4 +208,32 @@ test('translation file: anything incomplete is refused', () => {
   assert.throws(() => parseTranslation(file((s, a) => (s === 114 && a === 6 ? '' : ok(s, a))), counts));
   assert.throws(() => parseTranslation(file((s, a) => (s === 2 ? `0,2,${a},,` : ok(s, a))), counts));
   assert.throws(() => parseTranslation('<html>Not found</html>', counts));
+});
+
+/** The rotation of a phone turned to `yaw`, then raised by `pitch` and rolled by `roll`: rows east, north, up. */
+function held(yaw: number, pitch: number, roll: number) {
+  const r = Math.PI / 180, [sy, cy, sp, cp, sr, cr] = [yaw, pitch, roll].flatMap((x) => [Math.sin(x * r), Math.cos(x * r)]);
+  const mul = (a: number[], b: number[]) => a.map((_, i) => [0, 1, 2].reduce((t, k) => t + a[Math.floor(i / 3) * 3 + k] * b[k * 3 + (i % 3)], 0));
+  return mul(mul([cy, sy, 0, -sy, cy, 0, 0, 0, 1], [1, 0, 0, 0, cp, -sp, 0, sp, cp]), [cr, 0, sr, 0, 1, 0, -sr, 0, cr]);
+}
+test('compass: tilting or raising the phone does not move the direction', () => {
+  for (let yaw = 0; yaw < 360; yaw += 15) {
+    for (const roll of [-40, 0, 40]) for (const pitch of [-30, 0, 20, 45]) assert.ok(Math.abs(turnBy(headingOf({ matrix: held(yaw, pitch, roll), declination: 5 }, false).deg, yaw + 5)) < 0.01, `${yaw} ${pitch} ${roll}`);
+    let upright = false;
+    for (let pitch = 0; pitch <= 110; pitch += 2) {
+      const h = headingOf({ matrix: held(yaw, pitch, 0), declination: 0 }, upright);
+      upright = h.upright;
+      assert.ok(Math.abs(turnBy(h.deg, yaw)) < 0.01, `${yaw} raised ${pitch}`);
+    }
+    assert.ok(upright);
+  }
+});
+test('compass: the dial reaches the reading, by the short way, and magnets are noticed', () => {
+  let a = 350, turned = 0;
+  for (let i = 0; i < 60; i++) { const b = ease(a, 20, 33); turned += Math.abs(turnBy(b, a)); a = b; }
+  assert.equal(a, 20);
+  assert.ok(Math.abs(turned - 30) < 0.01);
+  assert.equal(disturbed({ field: 51, expected: 51 }), false);
+  assert.equal(disturbed({ field: 0, expected: 51 }), false);
+  assert.equal(disturbed({ field: 110, expected: 51 }), true);
 });

@@ -3,7 +3,7 @@
     "name": "Miqat",
     "slug": "abbe",
     "scheme": "miqat",
-    "version": "1.5.0",
+    "version": "1.5.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",

@@ -12,8 +12,26 @@ class MiqatWidgetModule : Module() {
   private val context: Context
     get() = appContext.reactContext?.applicationContext ?: throw Exceptions.ReactContextLost()
 
+  private val compass = Compass { sendEvent("onCompass", it) }
+  private var compassAt: Pair<Double, Double>? = null
+
   override fun definition() = ModuleDefinition {
     Name("MiqatWidget")
+    Events("onCompass")
+
+    Function("startCompass") { lat: Double, lon: Double ->
+      compassAt = lat to lon
+      compass.start(context, lat, lon)
+    }
+
+    Function("stopCompass") {
+      compassAt = null
+      compass.stop()
+    }
+
+    OnActivityEntersBackground { compass.stop() }
+    OnActivityEntersForeground { compassAt?.let { (lat, lon) -> compass.start(context, lat, lon) } }
+    OnDestroy { compass.stop() }
 
     Function("update") { json: String ->
       WidgetStore.save(context, json)
