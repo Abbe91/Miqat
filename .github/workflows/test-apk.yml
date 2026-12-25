@@ -4,7 +4,7 @@ name: Test APK
 on:
   workflow_dispatch:
   push:
-    paths: ['.github/workflows/test-apk.yml', 'package-lock.json']
+    paths: ['.github/workflows/test-apk.yml', 'package-lock.json', 'app.json', 'modules/**']
 permissions:
   contents: read
 jobs:

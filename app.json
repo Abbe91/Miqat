@@ -3,7 +3,7 @@
     "name": "Miqat",
     "slug": "abbe",
     "scheme": "miqat",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -63,7 +63,15 @@
         "expo-notifications",
         {
           "icon": "./assets/notification.png",
-          "color": "#0d5c6b"
+          "color": "#0d5c6b",
+          "sounds": [
+            "./assets/sounds/adhan_1.mp3",
+            "./assets/sounds/adhan_2.mp3",
+            "./assets/sounds/adhan_fajr.mp3",
+            "./assets/sounds/adhan_1_short.wav",
+            "./assets/sounds/adhan_2_short.wav",
+            "./assets/sounds/adhan_fajr_short.wav"
+          ]
         }
       ],
       [
@@ -73,6 +81,14 @@
           "locationAlwaysPermission": false,
           "locationAlwaysAndWhenInUsePermission": false,
           "motionUsagePermission": false
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
         }
       ]
     ],

@@ -1,0 +1,10 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background"
+  android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+  android:gravity="center" android:padding="10dp" android:background="@drawable/miqat_widget_bg">
+  <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:gravity="center" android:maxLines="1" android:ellipsize="end" android:textColor="#E6FFFFFF" android:textSize="14sp" android:text="@string/miqat_widget_name" />
+  <Chronometer android:id="@+id/left" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:gravity="center" android:maxLines="1" android:includeFontPadding="false" android:fontFamily="sans-serif-medium" android:textColor="#FFFFFF" android:textSize="32sp" android:layout_marginTop="2dp" />
+  <TextView android:id="@+id/at" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:gravity="center" android:maxLines="1" android:ellipsize="end" android:textColor="#CCFFFFFF" android:textSize="13sp" android:layout_marginTop="2dp" />
+</LinearLayout>

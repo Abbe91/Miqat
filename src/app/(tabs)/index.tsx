@@ -50,7 +50,7 @@ export default function Home() {
   const lite = phaseAt(+now, today) === 'day', ink = lite ? '#0b2f3a' : '#fff';
   const fix = async () => {
     if (acc === 'denied') return void Linking.openSettings();
-    const a = await askAccess(lang);
+    const a = await askAccess(s);
     setAcc(a);
     if (a !== 'denied') syncAlerts(s);
   };

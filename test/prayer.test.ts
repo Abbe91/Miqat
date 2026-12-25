@@ -4,6 +4,7 @@ import { dayAt, hm, kmToMecca, nextPrayer, OBLIGATORY, PRAYERS, qiblaBearing, ti
 import { CITIES } from '../src/lib/cities';
 import { planAlerts, type Alert } from '../src/lib/schedule';
 import { hijriDate, longDate, prayerName } from '../src/lib/i18n';
+import { widgetData } from '../src/lib/widget';
 import quran from '../src/data/quran.json';
 
 const base: CalcSettings = { lat: 57.7089, lon: 11.9746, method: 0, rule: 0, hanafi: false, adjust: [0, 0, 0, 0, 0, 0] };
@@ -69,4 +70,18 @@ test('Quran is complete', () => {
   assert.equal(quran.length, 114);
   assert.equal(quran.reduce((a, s) => a + s.v.length, 0), 6236);
   assert.ok(quran.every((s) => s.v.every((v) => v.length > 0)));
+});
+test('widget data starts before now, covers weeks, and names Friday', () => {
+  const now = new Date(2026, 11, 25, 9), d = widgetData(now, base, 'ar', 'يوتبوري');
+  assert.equal(d.days.length, 61);
+  assert.equal(d.title.replace('%s', d.friday[1]), 'باقي على صلاة الجمعة');
+  assert.deepEqual(d.names, ['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء']);
+  const flat = d.days.flatMap((x) => x.t);
+  assert.ok(flat.every((x, i) => Number.isInteger(x) && (!i || x > flat[i - 1])));
+  assert.equal(flat.find((x) => x > +now), +nextPrayer(now, base).at);
+  assert.ok(d.days[1].friday && !d.days[0].friday);
+});
+test('only fajr gets the fajr adhan', () => {
+  const p = planAlerts(new Date(2026, 11, 25, 9), { ...base, lang: 'sv', alerts: [0, 2, 0, 0, 0, 0] }, 'x', 3).slice(0, -1);
+  assert.ok(p.every((x) => x.fajr === x.title.includes('Fajr')) && p.some((x) => x.fajr));
 });

@@ -16,6 +16,10 @@ export type State = {
   hanafi: boolean;
   adjust: number[];
   alerts: Alert[];
+  /** Which adhan recording plays. Fajr always has its own. */
+  voice: 0 | 1;
+  /** Play at alarm volume, so a phone on silent still calls. Android only. */
+  loud: boolean;
   count: number;
   rounds: number;
   dhikr: number;
@@ -25,7 +29,7 @@ const KEY = 'miqat.v1';
 const initial = (): State => ({
   lang: getLocales()[0]?.languageCode === 'sv' ? 'sv' : 'ar',
   city: 0, gps: null, method: 0, rule: 0, hanafi: false,
-  adjust: [0, 0, 0, 0, 0, 0], alerts: [0, 2, 0, 0, 0, 0],
+  adjust: [0, 0, 0, 0, 0, 0], alerts: [0, 2, 0, 0, 0, 0], voice: 0, loud: false,
   count: 0, rounds: 0, dhikr: 0, lastRead: null,
 });
 

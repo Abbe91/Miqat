@@ -1,0 +1,32 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background"
+  android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical"
+  android:gravity="center" android:padding="10dp" android:background="@drawable/miqat_widget_bg">
+  <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:gravity="center" android:maxLines="1" android:ellipsize="end" android:textColor="#E6FFFFFF" android:textSize="14sp" android:text="@string/miqat_widget_name" />
+  <Chronometer android:id="@+id/left" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:gravity="center" android:maxLines="1" android:includeFontPadding="false" android:fontFamily="sans-serif-medium" android:textColor="#FFFFFF" android:textSize="30sp" android:layout_marginTop="2dp" />
+  <TextView android:id="@+id/at" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:gravity="center" android:maxLines="1" android:ellipsize="end" android:textColor="#CCFFFFFF" android:textSize="13sp" android:layout_marginTop="0dp" />
+  <LinearLayout android:id="@+id/row" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="horizontal" android:layoutDirection="ltr" android:baselineAligned="false">
+    <LinearLayout android:id="@+id/cell0" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingTop="5dp" android:paddingBottom="5dp">
+      <TextView android:id="@+id/name0" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:textColor="#D9FFFFFF" android:textSize="12sp" />
+      <TextView android:id="@+id/time0" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="13sp" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/cell1" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingTop="5dp" android:paddingBottom="5dp">
+      <TextView android:id="@+id/name1" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:textColor="#D9FFFFFF" android:textSize="12sp" />
+      <TextView android:id="@+id/time1" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="13sp" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/cell2" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingTop="5dp" android:paddingBottom="5dp">
+      <TextView android:id="@+id/name2" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:textColor="#D9FFFFFF" android:textSize="12sp" />
+      <TextView android:id="@+id/time2" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="13sp" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/cell3" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingTop="5dp" android:paddingBottom="5dp">
+      <TextView android:id="@+id/name3" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:textColor="#D9FFFFFF" android:textSize="12sp" />
+      <TextView android:id="@+id/time3" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="13sp" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/cell4" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingTop="5dp" android:paddingBottom="5dp">
+      <TextView android:id="@+id/name4" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:textColor="#D9FFFFFF" android:textSize="12sp" />
+      <TextView android:id="@+id/time4" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:maxLines="1" android:textColor="#FFFFFF" android:textSize="13sp" />
+    </LinearLayout>
+  </LinearLayout>
+</LinearLayout>

@@ -1,9 +1,12 @@
 import * as Location from 'expo-location';
 import { useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, View } from 'react-native';
+import MiqatWidget from '../../../modules/miqat-widget';
 import { CITIES } from '../../lib/cities';
+import { testAlert } from '../../lib/notify';
 import { hm, PRAYERS, timesFor } from '../../lib/prayer';
 import { calc, place, useStore } from '../../lib/store';
+import { AdhanVoices } from '../../ui/AdhanVoices';
 import { Btn, Page, Seg, T, useColors, useLang, Wide } from '../../ui/kit';
 
 /** A closed row that opens into a list of choices. */
@@ -34,6 +37,14 @@ export default function Settings() {
   const { L, lang } = useLang();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [note, setNote] = useState('');
+  const [manual, setManual] = useState(false);
+  const test = async () => {
+    const a = await testAlert(s, L.now(L.prayers[2]), L.testBody);
+    if (a === 'denied') return void Linking.openSettings();
+    setNote(L.testing);
+    setTimeout(() => setNote(''), 12000);
+  };
   const now = new Date();
   const june = new Date(now.getFullYear() + (now.getMonth() > 5 ? 1 : 0), 5, 21, 12);
 
@@ -57,6 +68,26 @@ export default function Settings() {
       <Pick label={L.city} items={cities} value={s.city} shown={s.city < 0 ? `${place(s).name} (${L.gpsOn})` : cities[s.city]} onChange={(city) => set({ city })} />
       {busy ? <ActivityIndicator color={c.sea} style={{ height: 48 }} /> : <Wide label={L.gps} onPress={locate} />}
       {failed && <T size={14} color={c.hot}>{L.gpsFail}</T>}
+
+      <View style={{ gap: 10 }}>
+        <T size={19} w={600}>{L.adhan}</T>
+        <AdhanVoices />
+        <T size={14} color={c.mut}>{`${L.fajrNote}${Platform.OS === 'ios' ? ` ${L.shortNote}` : ''}`}</T>
+        {Platform.OS === 'android' && (
+          <View style={{ gap: 6 }}>
+            <T w={500}>{L.loud}</T><T size={14} color={c.mut}>{L.loudNote}</T>
+            <Seg items={[L.off, L.on]} value={s.loud ? 1 : 0} onChange={(i) => set({ loud: i === 1 })} />
+          </View>
+        )}
+        {Platform.OS !== 'web' && <Wide label={note || L.test} onPress={test} />}
+      </View>
+      {MiqatWidget && (
+        <View style={{ gap: 8 }}>
+          <T size={19} w={600}>{L.widget}</T><T size={14} color={c.mut}>{L.widgetNote}</T>
+          <Wide label={L.widgetAdd} onPress={() => { let ok = false; try { ok = !!MiqatWidget?.pin(); } catch {} setManual(!ok); }} />
+          {manual && <T size={14} color={c.mut}>{L.widgetManual}</T>}
+        </View>
+      )}
 
       <View style={{ gap: 8 }}>
         <T size={19} w={600}>{L.rule}</T><T size={14} color={c.mut}>{L.ruleWhy}</T>

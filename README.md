@@ -23,7 +23,8 @@ npx eas-cli@latest build --profile production --platform all      # نسخ ال�
 ## قبل النشر
 
 - **اسم التطبيق والمعرّف:** `Miqat` و`se.digitaltech.miqat` بملف `app.json`. المعرّف ما بيتغير بعد أول رفع عالمتجر.
-- **صوت الأذان:** حالياً صوت الإشعار العادي. حط تسجيل أقل من 30 ثانية معك إذن باستخدامه بـ`assets/sounds`، ضيفه بـ`app.json` تحت `expo-notifications` بحقل `sounds`، واكتب اسمه بـ`ADHAN_SOUND` بملف `src/lib/notify.ts`.
+- **صوت الأذان:** بصوت أحمد خلف من [مشروع Athan](https://github.com/nandxorandor/Athan) برخصة CC BY 4.0، فلازم يضل اسمه ظاهر بصفحة الإعدادات. ملفات `_short.wav` للآيفون (أقل من 30 ثانية).
+- **الودجت:** لـAndroid بس، بمجلد `modules/miqat-widget`. نسخة الآيفون بدها حساب Apple Developer.
 - **قاعدة الصيف:** الافتراضي سُبع الليل. أكدها مع مسجد.
 - **كيرونا والشمال:** حول الأيام اللي ما بتطلع أو ما بتغيب فيها الشمس، الأوقات مأخوذة من أقرب خط عرض، وممكن تقفز بين يوم ويوم. بدها رأي مسجد محلي.
 - **سياسة الخصوصية:** المسودة بـ`PRIVACY.md`. لازم تنحط على رابط عام.
@@ -41,4 +42,4 @@ npx eas-cli@latest build --profile production --platform all      # نسخ ال�
 
 ## المصادر
 
-Adhan (MIT). نص القرآن من QuranEnc.com عبر quran-json (CC BY-SA 4.0)، وما بيتعدل. خطوط Readex Pro وAmiri Quran (OFL).
+Adhan (MIT). نص القرآن من QuranEnc.com عبر quran-json (CC BY-SA 4.0)، وما بيتعدل. الأذان بصوت أحمد خلف (CC BY 4.0)، معدّل مستوى الصوت. خطوط Readex Pro وAmiri Quran (OFL).
