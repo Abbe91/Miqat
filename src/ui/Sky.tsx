@@ -24,8 +24,9 @@ export function Sky({ now, times, rtl }: { now: number; times: DayTimes; rtl: bo
   const rise = +times.sunrise, set = +times.maghrib, up = now > rise && now < set;
   let f = up ? (now - rise) / (set - rise) : now > set ? (now - set) / (rise + DAY - set) : (now - (set - DAY)) / (rise - (set - DAY));
   f = Math.min(0.94, Math.max(0.06, f));
-  if (rtl) f = 1 - f;
-  const x = 30 + f * (up ? 340 : 230), y = 248 - Math.sin(f * Math.PI) * (up ? 62 : 92);
+  // The sun crosses the whole sky, low over the water. The moon keeps to the side without the countdown, above the lighthouse.
+  const along = up ? 30 + f * 340 : 236 + f * 130, x = rtl ? 400 - along : along;
+  const y = up ? 248 - Math.sin(f * Math.PI) * 62 : 172 - Math.sin(f * Math.PI) * 32;
   return (
     <Svg width="100%" height="100%" viewBox="0 0 400 372" preserveAspectRatio="xMidYMax slice">
       <Defs>

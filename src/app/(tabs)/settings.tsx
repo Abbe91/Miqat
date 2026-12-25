@@ -60,7 +60,7 @@ export default function Settings() {
       // Two decimals is about a kilometre: enough for prayer times, and no more than is needed.
       const lat = Math.round(p.coords.latitude * 100) / 100, lon = Math.round(p.coords.longitude * 100) / 100;
       const a = await Location.reverseGeocodeAsync({ latitude: lat, longitude: lon }).catch(() => []);
-      set({ city: -1, gps: { lat, lon, name: a[0]?.city ?? a[0]?.subregion ?? L.gpsOn } });
+      set({ city: -1, gps: { lat, lon, name: a[0]?.city || a[0]?.district || a[0]?.subregion || '' } });
     } catch { setFailed(true); }
     setBusy(false);
   };
@@ -69,7 +69,7 @@ export default function Settings() {
     <Page>
       <T size={26} w={600}>{L.settings}</T>
       <View style={{ gap: 6 }}><T w={500}>{L.lang}</T><Seg items={['العربية', 'Svenska', 'English']} value={LANGS.indexOf(lang)} onChange={(i) => set({ lang: LANGS[i] })} /></View>
-      <Pick label={L.city} items={cities} value={s.city} shown={s.city < 0 ? `${place(s).name} (${L.gpsOn})` : cities[s.city]} onChange={(city) => set({ city })} />
+      <Pick label={L.city} items={cities} value={s.city} shown={s.city < 0 ? (place(s).name === L.gpsOn ? L.gpsOn : `${place(s).name} (${L.gpsOn})`) : cities[s.city]} onChange={(city) => set({ city })} />
       {busy ? <ActivityIndicator color={c.sea} style={{ height: 48 }} /> : <Wide label={L.gps} onPress={locate} />}
       {failed && <T size={14} color={c.hot}>{L.gpsFail}</T>}
 

@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { CITIES } from './cities';
 import type { CalcSettings } from './prayer';
 import type { Alert } from './schedule';
-import type { Lang } from './i18n';
+import { STR, type Lang } from './i18n';
 import type { Fasts } from './ramadan';
 import type { Prayed } from './track';
 
@@ -12,6 +12,7 @@ export type State = {
   lang: Lang;
   /** Index in CITIES, or -1 for the phone's own location. */
   city: number;
+  /** `name` is empty when the phone could not name the place. */
   gps: { lat: number; lon: number; name: string } | null;
   method: number;
   rule: number;
@@ -77,7 +78,11 @@ export function useStore() {
 }
 
 export function place(s: State) {
-  if (s.city < 0 && s.gps) return s.gps;
+  if (s.city < 0 && s.gps) {
+    // Earlier versions saved the words "my location" as the name, in the language of that moment.
+    const named = s.gps.name && !Object.values(STR).some((x) => x.gpsOn === s.gps!.name);
+    return { ...s.gps, name: named ? s.gps.name : STR[s.lang].gpsOn };
+  }
   const c = CITIES[s.city] ?? CITIES[0];
   return { lat: c.lat, lon: c.lon, name: s.lang === 'ar' ? c.ar : c.sv };
 }

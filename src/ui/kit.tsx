@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, Text, useColorScheme, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, useColorScheme, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { STR } from '../lib/i18n';
@@ -16,6 +16,11 @@ export function useLang() {
   return { L: STR[s.lang], lang: s.lang, rtl, dir: { direction: rtl ? 'rtl' : 'ltr' } as ViewStyle };
 }
 
+/**
+ * Text starts at the side its language is read from. Phones already turn 'left' and 'right' around inside a
+ * right-to-left layout, so there 'left' means the start. The web does not.
+ */
+const start = (rtl: boolean): TextStyle => (Platform.OS === 'web' ? { textAlign: rtl ? 'right' : 'left' } : { textAlign: 'left', direction: rtl ? 'rtl' : 'ltr' });
 const FONT = { 400: 'ReadexPro_400Regular', 500: 'ReadexPro_500Medium', 600: 'ReadexPro_600SemiBold' } as const;
 type TProps = TextProps & { size?: number; w?: keyof typeof FONT; color?: string; center?: boolean; num?: boolean; style?: StyleProp<TextStyle> };
 export function T({ size = 16, w = 400, color, center, num, style, ...p }: TProps) {
@@ -26,7 +31,8 @@ export function T({ size = 16, w = 400, color, center, num, style, ...p }: TProp
       maxFontSizeMultiplier={1.4}
       {...p}
       style={[
-        { fontFamily: FONT[w], fontSize: size, lineHeight: Math.round(size * 1.5), color: color ?? c.ink, textAlign: center ? 'center' : rtl ? 'right' : 'left', writingDirection: rtl ? 'rtl' : 'ltr' },
+        { fontFamily: FONT[w], fontSize: size, lineHeight: Math.round(size * 1.5), color: color ?? c.ink, writingDirection: rtl ? 'rtl' : 'ltr' },
+        center ? { textAlign: 'center' } : start(rtl),
         num && { fontVariant: ['tabular-nums'] },
         style,
       ]}
@@ -36,7 +42,7 @@ export function T({ size = 16, w = 400, color, center, num, style, ...p }: TProp
 /** Quran and dua text: always right to left. */
 export const Q = ({ size = 26, center, style, children }: { size?: number; center?: boolean; style?: StyleProp<TextStyle>; children: ReactNode }) => {
   const c = useColors();
-  return <Text accessibilityLanguage="ar" style={[{ fontFamily: 'AmiriQuran_400Regular', fontSize: size, lineHeight: size * 2.25, color: c.ink, textAlign: center ? 'center' : 'right', writingDirection: 'rtl' }, style]}>{children}</Text>;
+  return <Text accessibilityLanguage="ar" style={[{ fontFamily: 'AmiriQuran_400Regular', fontSize: size, lineHeight: size * 2.25, color: c.ink, writingDirection: 'rtl' }, center ? { textAlign: 'center' } : start(true), style]}>{children}</Text>;
 };
 
 export function Page({ children, top = true }: { children: ReactNode; top?: boolean }) {
