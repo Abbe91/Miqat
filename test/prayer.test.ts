@@ -5,6 +5,7 @@ import { CITIES } from '../src/lib/cities';
 import { planAlerts, type Alert } from '../src/lib/schedule';
 import { hijriDate, longDate, prayerName } from '../src/lib/i18n';
 import { ADHKAR, DUAS, forTime } from '../src/lib/adhkar';
+import { QURAN } from '../src/lib/content';
 import { widgetData } from '../src/lib/widget';
 import quran from '../src/data/quran.json';
 
@@ -117,4 +118,11 @@ test('morning and evening adhkar', () => {
   assert.ok(forTime('m').some((x) => x.text.includes('أَصْبَحْنَا')) && !forTime('m').some((x) => x.text.startsWith('أَمْسَيْنَا')));
   assert.ok(DUAS.every((d) => d.text && d.text.length < 260), 'a verse was not cut where expected');
   assert.ok(ADHKAR.length > 20 && DUAS.length > 12);
+});
+test('Quran text only uses marks the font can draw', () => {
+  const all = QURAN.flatMap((s) => s.v).join('') + ADHKAR.map((x) => x.text).join('') + DUAS.map((x) => x.text).join('');
+  assert.ok(!/[\u0656\u0657\u065E]/.test(all));
+  assert.equal((all.match(/[\u08F0-\u08F2]/g) ?? []).length > 6600, true);
+  const letters = (t: string) => t.replace(/[\u0656\u0657\u065E\u08F0-\u08F2]/g, '');
+  quran.forEach((s, i) => s.v.forEach((v, j) => assert.equal(letters(QURAN[i].v[j]), letters(v))));
 });

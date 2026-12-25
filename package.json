@@ -49,5 +49,14 @@
     "typecheck": "tsc --noEmit",
     "test": "cross-env TZ=Europe/Stockholm tsx --test test/prayer.test.ts"
   },
-  "private": true
+  "private": true,
+  "expo": {
+    "autolinking": {
+      "android": {
+        "buildFromSource": [
+          "expo-notifications"
+        ]
+      }
+    }
+  }
 }
