@@ -6,7 +6,9 @@ export type Sura = { n: number; ar: string; sv: string; m: boolean; v: string[] 
  */
 const TANWEEN: Record<string, string> = { '\u0657': '\u08F0', '\u065E': '\u08F1', '\u0656': '\u08F2' };
 const forFont = (v: string) => v.replace(/[\u0656\u0657\u065E]/g, (c) => TANWEEN[c]);
-export const QURAN: Sura[] = (raw as Sura[]).map((s) => ({ ...s, v: s.v.map(forFont) }));
+/** Usual spelling, where the source's list of names differs. */
+const NAMES: Record<number, string> = { 14: 'إبراهيم', 34: 'سبأ', 76: 'الإنسان', 78: 'النبأ', 82: 'الانفطار', 84: 'الانشقاق' };
+export const QURAN: Sura[] = (raw as Sura[]).map((s) => ({ ...s, ar: NAMES[s.n] ?? s.ar, v: s.v.map(forFont) }));
 export const BASMALA = QURAN[0].v[0];
 /** Sura names without vowel marks, hamza forms or punctuation, so search forgives spelling. */
 export const plain = (t: string) =>
