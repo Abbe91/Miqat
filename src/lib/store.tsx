@@ -20,6 +20,10 @@ export type State = {
   voice: 0 | 1;
   /** Play at alarm volume, so a phone on silent still calls. Android only. */
   loud: boolean;
+  /** Minutes before each prayer to remind, or 0. */
+  before: number;
+  /** Today's morning and evening adhkar: how many times each has been said. */
+  said: { day: string; n: Record<string, number> };
   count: number;
   rounds: number;
   dhikr: number;
@@ -29,7 +33,7 @@ const KEY = 'miqat.v1';
 const initial = (): State => ({
   lang: getLocales()[0]?.languageCode === 'sv' ? 'sv' : 'ar',
   city: 0, gps: null, method: 0, rule: 0, hanafi: false,
-  adjust: [0, 0, 0, 0, 0, 0], alerts: [0, 2, 0, 0, 0, 0], voice: 0, loud: false,
+  adjust: [0, 0, 0, 0, 0, 0], alerts: [0, 2, 0, 0, 0, 0], voice: 0, loud: false, before: 0, said: { day: '', n: {} },
   count: 0, rounds: 0, dhikr: 0, lastRead: null,
 });
 

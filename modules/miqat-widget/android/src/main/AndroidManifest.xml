@@ -9,5 +9,11 @@
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/miqat_widget_info" />
     </receiver>
+    <!-- Takes over from expo-notifications' own receiver, which declares priority -1 so that an app can. -->
+    <receiver android:name=".AdhanNotifications" android:enabled="true" android:exported="false">
+      <intent-filter android:priority="1">
+        <action android:name="expo.modules.notifications.NOTIFICATION_EVENT" />
+      </intent-filter>
+    </receiver>
   </application>
 </manifest>

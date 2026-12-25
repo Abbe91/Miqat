@@ -1,19 +1,25 @@
-import { PRAYERS, upcoming, type CalcSettings } from './prayer';
+import { hm, PRAYERS, upcoming, type CalcSettings } from './prayer';
 import { prayerName, STR, type Lang } from './i18n';
 
-export type Alert = 0 | 1 | 2; // sound, silent, off
-export type Planned = { at: Date; title: string; body: string; silent: boolean; fajr: boolean };
+export type Alert = 0 | 1 | 2; // adhan, silent, off
+/** `soon` is the short reminder before a prayer. */
+export type Kind = 'adhan' | 'fajr' | 'soon' | 'silent';
+export type Planned = { at: Date; title: string; body: string; kind: Kind };
+export type AlertSettings = CalcSettings & { alerts: Alert[]; lang: Lang; before: number };
 
-/** The notifications to hand to the phone. The last one asks the person to open the app, which renews them. */
-export function planAlerts(now: Date, s: CalcSettings & { alerts: Alert[]; lang: Lang }, place: string, days: number): Planned[] {
+/** At most `max` notifications for the phone. The last one asks the person to open the app, which renews them. */
+export function planAlerts(now: Date, s: AlertSettings, place: string, days: number, max: number): Planned[] {
   const L = STR[s.lang];
-  const all = upcoming(now, s, days);
-  const out: Planned[] = all.flatMap(({ prayer, at }) => {
+  const out: Planned[] = [];
+  for (const { prayer, at } of upcoming(now, s, days)) {
     const i = PRAYERS.indexOf(prayer);
-    if (s.alerts[i] === 2) return [];
-    const hhmm = `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
-    return [{ at, title: L.now(prayerName(i, at, s.lang)), body: `${place} · ${hhmm}`, silent: s.alerts[i] === 1, fajr: prayer === 'fajr' }];
-  });
-  if (out.length) out.push({ at: new Date(+out[out.length - 1].at + 60 * 60e3), title: L.renew, body: L.renewBody, silent: true, fajr: false });
-  return out;
+    if (s.alerts[i] === 2) continue;
+    const name = prayerName(i, at, s.lang), body = `${place} · ${hm(at)}`;
+    const early = new Date(+at - s.before * 6e4);
+    if (s.before && early > now) out.push({ at: early, title: L.soon(name, s.before), body, kind: 'soon' });
+    out.push({ at, title: L.now(name), body, kind: s.alerts[i] === 1 ? 'silent' : prayer === 'fajr' ? 'fajr' : 'adhan' });
+  }
+  if (!out.length) return out;
+  const kept = out.sort((a, b) => +a.at - +b.at).slice(0, max - 1);
+  return [...kept, { at: new Date(+kept[kept.length - 1].at + 60 * 60e3), title: L.renew, body: L.renewBody, kind: 'silent' }];
 }

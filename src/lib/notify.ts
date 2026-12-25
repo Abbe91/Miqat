@@ -1,6 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { planAlerts } from './schedule';
+import { planAlerts, type Kind } from './schedule';
 import { calc, place, type State } from './store';
 
 /** Recordings in assets/sounds, listed under expo-notifications in app.json. An iPhone plays at most 30 seconds. */
@@ -11,8 +11,12 @@ const soundName = (s: State, fajr: boolean) => (fajr ? 'adhan_fajr' : VOICES[s.v
 const soundChannel = (s: State, fajr: boolean) => `${soundName(s, fajr)}-${s.loud ? 'alarm' : 'ring'}-1`;
 const SILENT_CHANNEL = 'prayer-silent-1';
 
-/** iOS keeps at most 64 pending notifications: 12 days of 5 prayers, plus the reminder. */
-const DAYS = Platform.OS === 'ios' ? 12 : 30;
+const SOON_CHANNEL = 'prayer-soon-1';
+/** The category's button is handled by AdhanNotifications.kt on Android; iOS stops the sound by itself. */
+const CATEGORY = 'adhan';
+
+/** iOS keeps at most 64 pending notifications, Android 500. */
+const DAYS = Platform.OS === 'ios' ? 14 : 30, MAX = Platform.OS === 'ios' ? 62 : 320;
 const native = Platform.OS !== 'web';
 
 if (native)
@@ -23,8 +27,9 @@ if (native)
 export type Access = 'ok' | 'ask' | 'denied' | 'inexact';
 
 async function channels(s: State) {
-  if (Platform.OS !== 'android') return;
   const ar = s.lang === 'ar';
+  await Notifications.setNotificationCategoryAsync(CATEGORY, [{ identifier: 'stop', buttonTitle: ar ? 'إيقاف الأذان' : 'Stoppa adhan', options: { opensAppToForeground: false } }]);
+  if (Platform.OS !== 'android') return;
   const wanted = [true, false].map((fajr) => ({ id: soundChannel(s, fajr), fajr }));
   // Clear out channels for voices no longer chosen, so the phone's settings list stays short.
   for (const c of await Notifications.getNotificationChannelsAsync())
@@ -39,6 +44,11 @@ async function channels(s: State) {
         contentType: Notifications.AndroidAudioContentType.SONIFICATION,
       },
     });
+  await Notifications.setNotificationChannelAsync(SOON_CHANNEL, {
+    name: ar ? 'تنبيه قبل الصلاة' : 'Påminnelse före bön',
+    importance: Notifications.AndroidImportance.HIGH,
+    sound: 'default',
+  });
   await Notifications.setNotificationChannelAsync(SILENT_CHANNEL, {
     name: ar ? 'الصلاة بصمت' : 'Bön utan ljud',
     importance: Notifications.AndroidImportance.LOW,
@@ -61,6 +71,14 @@ export async function askAccess(s: State): Promise<Access> {
   return access();
 }
 
+/** Sound, button and channel for each kind of notification. */
+function how(s: State, kind: Kind) {
+  if (kind === 'silent') return { content: { sound: false as const }, channelId: SILENT_CHANNEL };
+  if (kind === 'soon') return { content: { sound: true as const }, channelId: SOON_CHANNEL };
+  const fajr = kind === 'fajr';
+  return { content: { sound: soundFile(soundName(s, fajr)), categoryIdentifier: CATEGORY }, channelId: soundChannel(s, fajr) };
+}
+
 let running: Promise<void> = Promise.resolve();
 let latest = 0;
 /** Replaces every scheduled notification. Runs one at a time; only the newest request does the work. */
@@ -71,14 +89,14 @@ export function syncAlerts(s: State) {
     if (id !== latest || !(await Notifications.getPermissionsAsync()).granted) return;
     await channels(s);
     await Notifications.cancelAllScheduledNotificationsAsync();
-    for (const p of planAlerts(new Date(), { ...calc(s), alerts: s.alerts, lang: s.lang }, place(s).name, DAYS)) {
+    for (const p of planAlerts(new Date(), { ...calc(s), alerts: s.alerts, lang: s.lang, before: s.before }, place(s).name, DAYS, MAX)) {
       if (id !== latest) return;
       await Notifications.scheduleNotificationAsync({
-        content: { title: p.title, body: p.body, sound: p.silent ? false : soundFile(soundName(s, p.fajr)) },
+        content: { title: p.title, body: p.body, ...how(s, p.kind).content },
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.DATE,
           date: p.at,
-          channelId: p.silent ? SILENT_CHANNEL : soundChannel(s, p.fajr),
+          channelId: how(s, p.kind).channelId,
         },
       });
     }
@@ -93,8 +111,8 @@ export async function testAlert(s: State, title: string, body: string): Promise<
   await running; // A sync cancels everything pending, this test included.
   await channels(s);
   await Notifications.scheduleNotificationAsync({
-    content: { title, body, sound: soundFile(soundName(s, false)) },
-    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(Date.now() + 10000), channelId: soundChannel(s, false) },
+    content: { title, body, ...how(s, 'adhan').content },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(Date.now() + 10000), channelId: how(s, 'adhan').channelId },
   });
   return a;
 }

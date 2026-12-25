@@ -4,6 +4,7 @@ import { dayAt, hm, kmToMecca, nextPrayer, OBLIGATORY, PRAYERS, qiblaBearing, ti
 import { CITIES } from '../src/lib/cities';
 import { planAlerts, type Alert } from '../src/lib/schedule';
 import { hijriDate, longDate, prayerName } from '../src/lib/i18n';
+import { ADHKAR, DUAS, forTime } from '../src/lib/adhkar';
 import { widgetData } from '../src/lib/widget';
 import quran from '../src/data/quran.json';
 
@@ -40,14 +41,14 @@ test('minute adjustments and Hanafi asr apply', () => {
   assert.ok(timesFor(day(2027, 4, 1), { ...base, hanafi: true }).asr > timesFor(day(2027, 4, 1), base).asr);
 });
 test('iPhone plan stays under 64 notifications, in order, and respects switches', () => {
-  const s = { ...base, lang: 'ar' as const, alerts: [0, 2, 1, 0, 0, 0] as Alert[] };
+  const s = { ...base, lang: 'ar' as const, before: 0, alerts: [0, 2, 1, 0, 0, 0] as Alert[] };
   for (const now of [new Date(2026, 11, 25, 9), new Date(2027, 5, 21, 0, 5)]) {
-    const p = planAlerts(now, s, 'x', 12);
-    assert.ok(p.length <= 62 && p.length >= 55, String(p.length));
+    const p = planAlerts(now, s, 'x', 14, 62);
+    assert.equal(p.length, 62);
     assert.ok(p.every((x, i) => x.at > now && (!i || +x.at >= +p[i - 1].at)));
   }
-  assert.ok(planAlerts(new Date(2026, 11, 26, 9), s, 'x', 1)[0].silent);
-  assert.equal(planAlerts(new Date(), { ...s, alerts: [2, 2, 2, 2, 2, 2] }, 'x', 12).length, 0);
+  assert.ok(planAlerts(new Date(2026, 11, 26, 9), s, 'x', 1, 62)[0].kind === 'silent');
+  assert.equal(planAlerts(new Date(), { ...s, alerts: [2, 2, 2, 2, 2, 2] }, 'x', 12, 62).length, 0);
 });
 test('daylight saving changes keep local clock times right', () => {
   const a = timesFor(day(2027, 3, 27), base).dhuhr, b = timesFor(day(2027, 3, 28), base).dhuhr;
@@ -82,6 +83,38 @@ test('widget data starts before now, covers weeks, and names Friday', () => {
   assert.ok(d.days[1].friday && !d.days[0].friday);
 });
 test('only fajr gets the fajr adhan', () => {
-  const p = planAlerts(new Date(2026, 11, 25, 9), { ...base, lang: 'sv', alerts: [0, 2, 0, 0, 0, 0] }, 'x', 3).slice(0, -1);
-  assert.ok(p.every((x) => x.fajr === x.title.includes('Fajr')) && p.some((x) => x.fajr));
+  const p = planAlerts(new Date(2026, 11, 25, 9), { ...base, lang: 'sv', before: 0, alerts: [0, 2, 0, 0, 0, 0] }, 'x', 3, 62).slice(0, -1);
+  assert.ok(p.every((x) => (x.kind === 'fajr') === x.title.includes('Fajr')) && p.some((x) => x.kind === 'fajr'));
+});
+test('reminders come before their prayer, only for prayers that alert', () => {
+  const p = planAlerts(new Date(2026, 11, 25, 9), { ...base, lang: 'sv', before: 15, alerts: [0, 2, 0, 0, 2, 0] }, 'x', 3, 62).slice(0, -1);
+  assert.equal(p[0].title, 'Jumuah om 15 minuter');
+  assert.equal(hm(p[0].at), '11:58');
+  assert.ok(p.every((x, i) => x.kind !== 'soon' || +p[i + 1].at - +x.at === 15 * 6e4));
+  assert.ok(!p.some((x) => x.title.includes('Maghrib')));
+  // Inside the last 15 minutes the reminder is already past.
+  assert.equal(planAlerts(new Date(2026, 11, 25, 12, 5), { ...base, lang: 'sv', before: 15, alerts: [0, 2, 0, 0, 0, 0] }, 'x', 1, 62)[0].kind, 'adhan');
+});
+test('Kiruna changes steadily through the polar night and the midnight sun', () => {
+  const s = { ...base, lat: 67.8558, lon: 20.2253 };
+  const wall = (d: Date) => d.getHours() * 60 + d.getMinutes();
+  let worst = 0;
+  for (let i = 1; i < 365; i++) for (const p of ['dhuhr', 'asr', 'maghrib', 'sunrise'] as const) {
+    const a = timesFor(new Date(2027, 0, i, 12), s)[p], b = timesFor(new Date(2027, 0, i + 1, 12), s)[p];
+    if (a.getTimezoneOffset() !== b.getTimezoneOffset()) continue;
+    const d = Math.abs(wall(b) - wall(a));
+    worst = Math.max(worst, Math.min(d, 1440 - d));
+  }
+  assert.ok(worst <= 30, `${worst} minutes`);
+});
+test('morning and evening adhkar', () => {
+  for (const time of ['m', 'e'] as const) {
+    const l = forTime(time);
+    assert.ok(l.length >= 14);
+    assert.equal(new Set(l.map((x) => x.id)).size, l.length);
+    assert.ok(l.every((x) => x.count > 0 && x.text.length > 5 && x.srcAr && x.srcSv));
+  }
+  assert.ok(forTime('m').some((x) => x.text.includes('أَصْبَحْنَا')) && !forTime('m').some((x) => x.text.startsWith('أَمْسَيْنَا')));
+  assert.ok(DUAS.every((d) => d.text && d.text.length < 260), 'a verse was not cut where expected');
+  assert.ok(ADHKAR.length > 20 && DUAS.length > 12);
 });

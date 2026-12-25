@@ -22,20 +22,51 @@ export type DayTimes = Record<Prayer, Date>;
 export const dayAt = (now: Date, offset: number) =>
   new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, 12);
 
-export function timesFor(day: Date, s: CalcSettings): DayTimes {
+/** Height of the sun at noon in degrees, without refraction. Good to about half a degree. */
+function noonHeight(day: Date, lat: number) {
+  const n = (Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) - Date.UTC(day.getFullYear(), 0, 0)) / 864e5;
+  return 90 - Math.abs(lat + 23.44 * Math.cos((2 * Math.PI * (n + 10)) / 365.24));
+}
+/** The nearest day, today first, for which `find` has an answer. */
+function nearest<X>(day: Date, find: (d: Date) => X | null): X | null {
+  for (let k = 0; k <= 183; k++)
+    for (const d of k ? [-k, k] : [0]) {
+      const x = find(dayAt(day, d));
+      if (x) return x;
+    }
+  return null;
+}
+/** The library's times in minutes from noon, so one day's can be laid over another's. Null without a sunrise and sunset. */
+function solve(day: Date, s: CalcSettings) {
   const p = CalculationMethod[METHODS[s.method]]();
   p.highLatitudeRule = HighLatitudeRule[RULES[s.rule]];
   p.madhab = s.hanafi ? Madhab.Hanafi : Madhab.Shafi;
-  p.polarCircleResolution = PolarCircleResolution.AqrabBalad;
-  PRAYERS.forEach((k, i) => (p.adjustments[k] = s.adjust[i]));
-  // In the far north the sun may not rise or set, or asr can land after sunset.
-  // Then use the nearest latitude to the south where the whole day is in order.
-  for (let lat = s.lat; ; lat -= 0.25) {
-    const t = new PrayerTimes(new Coordinates(lat, s.lon), day, p);
-    const ordered = +t.sunrise < +t.dhuhr && +t.dhuhr < +t.asr && +t.asr < +t.maghrib;
-    if (ordered || Math.abs(s.lat) < 60 || lat < 60)
-      return { fajr: t.fajr, sunrise: t.sunrise, dhuhr: t.dhuhr, asr: t.asr, maghrib: t.maghrib, isha: t.isha };
+  p.polarCircleResolution = PolarCircleResolution.Unresolved;
+  const t = new PrayerTimes(new Coordinates(s.lat, s.lon), day, p);
+  const [fajr, sunrise, asr, maghrib, isha] = [t.fajr, t.sunrise, t.asr, t.maghrib, t.isha].map((x) => (+x - +t.dhuhr) / 6e4);
+  return { noon: t.dhuhr, at: fajr < sunrise && sunrise < 0 && maghrib > 0 && isha > maghrib ? { fajr, sunrise, asr, maghrib, isha } : null };
+}
+
+/**
+ * Two things break down in the far north, and both borrow from the nearest day where they work (aqrab al-ayyam):
+ * - no sunrise or sunset at all: the whole day is laid around today's own noon;
+ * - a noon sun so low that asr, which is measured from shadows, has no meaning: asr keeps its share of the afternoon.
+ */
+export function timesFor(day: Date, s: CalcSettings): DayTimes {
+  const { noon } = solve(day, s);
+  const d = nearest(day, (x) => { const { at } = solve(x, s); return at && { ...at, low: noonHeight(x, s.lat) < 0.75 }; });
+  if (!d) { const none = new Date(NaN); return { fajr: none, sunrise: none, dhuhr: none, asr: none, maghrib: none, isha: none }; }
+  let asr = d.asr;
+  if (d.low || !(asr > 0 && asr < d.maghrib)) {
+    const share = nearest(day, (x) => {
+      if (noonHeight(x, s.lat) < 0.75) return null;
+      const { at } = solve(x, s);
+      return at && at.asr > 0 && at.asr < at.maghrib ? at.asr / at.maghrib : null;
+    });
+    asr = Math.max(5, (share ?? 0.5) * d.maghrib); // Time to pray dhuhr, even when the day is minutes long.
   }
+  const at = (min: number, i: number) => new Date(Math.round(+noon / 6e4 + min + s.adjust[i]) * 6e4);
+  return { fajr: at(d.fajr, 0), sunrise: at(d.sunrise, 1), dhuhr: at(0, 2), asr: at(asr, 3), maghrib: at(d.maghrib, 4), isha: at(d.isha, 5) };
 }
 
 export type Upcoming = { prayer: Prayer; at: Date };

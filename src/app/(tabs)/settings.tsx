@@ -9,6 +9,8 @@ import { calc, place, useStore } from '../../lib/store';
 import { AdhanVoices } from '../../ui/AdhanVoices';
 import { Btn, Page, Seg, T, useColors, useLang, Wide } from '../../ui/kit';
 
+const BEFORE = [0, 10, 15, 30];
+
 /** A closed row that opens into a list of choices. */
 function Pick({ label, items, value, shown, onChange }: { label: string; items: string[]; value: number; shown: string; onChange: (i: number) => void }) {
   const c = useColors();
@@ -79,6 +81,10 @@ export default function Settings() {
             <Seg items={[L.off, L.on]} value={s.loud ? 1 : 0} onChange={(i) => set({ loud: i === 1 })} />
           </View>
         )}
+        <View style={{ gap: 6 }}>
+          <T w={500}>{L.before}</T>
+          <Seg items={BEFORE.map((m) => (m ? L.minutes(m) : L.off))} value={Math.max(0, BEFORE.indexOf(s.before))} onChange={(i) => set({ before: BEFORE[i] })} />
+        </View>
         {Platform.OS !== 'web' && <Wide label={note || L.test} onPress={test} />}
       </View>
       {MiqatWidget && (
