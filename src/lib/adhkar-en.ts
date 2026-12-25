@@ -1,0 +1,38 @@
+/** Our own English for ADHKAR, by id. */
+export const EN: Record<string, string> = {
+  kursi: 'The Verse of the Throne, al-Baqarah 2:255',
+  baqarah: 'The last two verses of al-Baqarah, 2:285–286',
+  ikhlas: 'Surah al-Ikhlas', falaq: 'Surah al-Falaq', nas: 'Surah an-Nas',
+  'mulk-m': 'We have reached the morning, and all dominion belongs to Allah. All praise is for Allah. None is worthy of worship but Allah, alone, without partner. His is the dominion and His is the praise, and He has power over all things. My Lord, I ask You for the good of this day and the good of what follows it, and I seek refuge in You from the evil of this day and the evil of what follows it. My Lord, I seek refuge in You from laziness and the misery of old age. My Lord, I seek refuge in You from punishment in the Fire and punishment in the grave.',
+  'mulk-e': 'We have reached the evening, and all dominion belongs to Allah. All praise is for Allah. None is worthy of worship but Allah, alone, without partner. His is the dominion and His is the praise, and He has power over all things. My Lord, I ask You for the good of this night and the good of what follows it, and I seek refuge in You from the evil of this night and the evil of what follows it. My Lord, I seek refuge in You from laziness and the misery of old age. My Lord, I seek refuge in You from punishment in the Fire and punishment in the grave.',
+  'bika-m': 'O Allah, by You we reach the morning and by You we reach the evening, by You we live and by You we die, and to You is the resurrection.',
+  'bika-e': 'O Allah, by You we reach the evening and by You we reach the morning, by You we live and by You we die, and to You is the return.',
+  istighfar: 'O Allah, You are my Lord, none is worthy of worship but You. You created me and I am Your servant, and I keep Your covenant and promise as best I can. I seek refuge in You from the evil I have done. I acknowledge Your blessing upon me and I acknowledge my sin, so forgive me, for none forgives sins but You.',
+  afini: 'O Allah, grant me health in my body. O Allah, grant me health in my hearing. O Allah, grant me health in my sight. None is worthy of worship but You. O Allah, I seek refuge in You from disbelief and poverty, and I seek refuge in You from the punishment of the grave. None is worthy of worship but You.',
+  afiyah: 'O Allah, I ask You for pardon and well-being in this world and the next. O Allah, I ask You for pardon and well-being in my religion, my worldly life, my family and my wealth. O Allah, cover my faults and calm my fears. O Allah, guard me from the front and from behind, on my right and on my left and from above, and I seek refuge in Your greatness from being struck down from below.',
+  alim: 'O Allah, Knower of the unseen and the seen, Creator of the heavens and the earth, Lord and Owner of all things, I bear witness that none is worthy of worship but You. I seek refuge in You from the evil of my own self, from the evil of Satan and his snares, and from bringing harm upon myself or drawing it onto a Muslim.',
+  yadurr: 'In the name of Allah, with whose name nothing on earth or in heaven can cause harm, and He is the All-Hearing, the All-Knowing.',
+  raditu: 'I am pleased with Allah as Lord, with Islam as religion and with Muhammad ﷺ as prophet.',
+  hayy: 'O Ever-Living, O Sustainer of all, I seek help through Your mercy. Set right all my affairs and do not leave me to myself even for the blink of an eye.',
+  ilm: 'O Allah, I ask You for beneficial knowledge, good provision and deeds that are accepted.',
+  khalq: 'Glory and praise be to Allah: as many times as His creatures are, as much as pleases Him, as heavy as His Throne and as much as the ink of His words.',
+  kalimat: 'I seek refuge in the perfect words of Allah from the evil of what He has created.',
+  tahlil: 'None is worthy of worship but Allah, alone, without partner. His is the dominion and His is the praise, and He has power over all things.',
+  tasbih: 'Glory and praise be to Allah.',
+};
+/** Title and meaning of each of DUAS, in the same order. */
+export const DUAS_EN: [string, string][] = [
+  ['After the adhan', 'O Allah, Lord of this perfect call and of the prayer about to be established, grant Muhammad al-Wasilah and the high rank, and raise him to the praised station that You have promised him.'],
+  ['After the prayer', 'O Allah, You are Peace and from You comes peace. Blessed are You, Lord of Majesty and Honour.'],
+  ['Entering the mosque', 'O Allah, open for me the gates of Your mercy.'],
+  ['Leaving the mosque', 'O Allah, I ask You for some of Your bounty.'],
+  ['Waking up', 'All praise is for Allah, who gave us life after He caused us to die, and to Him is the resurrection.'],
+  ['Before sleep', 'In Your name, O Allah, I die and I live.'],
+  ['Leaving home', 'In the name of Allah, I rely on Allah, and there is no might and no power except through Allah.'],
+  ['After eating', 'All praise is for Allah, who fed me this and provided it for me without any might or power of my own.'],
+  ['Breaking the fast', 'The thirst is gone, the veins are moistened and the reward is assured, if Allah wills.'],
+  ['Travelling', 'From the Quran 43:13–14, which the Prophet ﷺ recited when setting out on a journey.'],
+  ['In worry and grief', 'O Allah, I seek refuge in You from worry and grief, from incapacity and laziness, from miserliness and cowardice, from the weight of debt and from being overpowered by others.'],
+  ['Visiting the sick', 'No harm, it is a purification, if Allah wills.'],
+  ['For one’s parents', 'From the Quran 17:24, a prayer for mercy upon one’s parents.'],
+];

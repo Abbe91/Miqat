@@ -6,6 +6,9 @@ import { planAlerts, type Alert } from '../src/lib/schedule';
 import { hijriDate, longDate, prayerName } from '../src/lib/i18n';
 import { ADHKAR, DUAS, forTime } from '../src/lib/adhkar';
 import { fastCount, isRamadan, JUZ, ramadan, ramadanNow } from '../src/lib/ramadan';
+import { EXCUSED, dayKey, flip, share, streak, type Prayed } from '../src/lib/track';
+import { DUAS_EN, EN } from '../src/lib/adhkar-en';
+import { STR } from '../src/lib/i18n';
 import { QURAN } from '../src/lib/content';
 import { widgetData } from '../src/lib/widget';
 import quran from '../src/data/quran.json';
@@ -161,4 +164,24 @@ test('fasting tally and juz starts', () => {
 test('widget marks Ramadan days', () => {
   const d = widgetData(new Date(2027, 1, 8, 9), base, 'ar', 'x');
   assert.deepEqual(d.days.slice(0, 3).map((x) => x.ramadan), [false, true, true]);
+});
+test('prayer streak: today never breaks it, excused days are skipped', () => {
+  const now = new Date(2027, 0, 10, 14), at = (i: number) => new Date(2027, 0, 10 + i, 12);
+  let p: Prayed = {};
+  for (const i of [-1, -2, -4]) p[dayKey(at(i))] = 31;
+  assert.equal(streak(p, now), 2);
+  p = flip(p, at(-3), EXCUSED);
+  assert.equal(streak(p, now), 3);
+  p[dayKey(at(0))] = 31;
+  assert.equal(streak(p, now), 4);
+  assert.equal(share({}, now), null);
+  assert.equal(share({ [dayKey(at(-2))]: 31, [dayKey(at(-1))]: 0b00011 }, now), 70);
+  assert.deepEqual(flip(flip({}, at(0), 1), at(0), 1), {});
+});
+test('English covers everything the others do', () => {
+  assert.deepEqual(ADHKAR.map((x) => x.id).filter((id) => !EN[id]), []);
+  assert.equal(DUAS_EN.length, DUAS.length);
+  const shape = (o: object) => Object.entries(o).map(([k, v]) => `${k}:${Array.isArray(v) ? v.length : typeof v}`).sort();
+  assert.deepEqual(shape(STR.en), shape(STR.ar));
+  assert.deepEqual(shape(STR.sv), shape(STR.ar));
 });

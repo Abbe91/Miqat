@@ -8,6 +8,7 @@ import { hijriDate, longDate, prayerName } from '../../lib/i18n';
 import { access, askAccess, syncAlerts, type Access } from '../../lib/notify';
 import { dayAt, hm, nextPrayer, PRAYERS, timesFor, type Upcoming } from '../../lib/prayer';
 import { isRamadan, ramadanNow } from '../../lib/ramadan';
+import { excused, flip, has } from '../../lib/track';
 import type { Alert } from '../../lib/schedule';
 import { calc, place, useStore } from '../../lib/store';
 import { Btn, Icon, T, useColors, useLang, Wide } from '../../ui/kit';
@@ -106,8 +107,14 @@ export default function Home() {
       {PRAYERS.map((p, i) => {
         const sun = i === 1, on = !sun && p === next.prayer && +t[p] === +next.at, a = s.alerts[i];
         const color = on ? c.on : sun ? c.mut : c.ink;
+        const n = i ? i - 1 : 0, past = !sun && t[p] <= now, did = past && has(s.prayed, day, n);
         return (
           <View key={p} style={{ flexDirection: 'row', alignItems: 'center', minHeight: sun ? 42 : 52, paddingHorizontal: 18, gap: 12, backgroundColor: on ? c.sea : 'transparent' }}>
+            {past && !excused(s.prayed, day) ? (
+              <Btn accessibilityRole="checkbox" accessibilityState={{ checked: did }} accessibilityLabel={`${prayerName(i, day, lang)}, ${L.prayedIt}`} hitSlop={8} onPress={() => set({ prayed: flip(s.prayed, day, 1 << n) })}>
+                <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: did ? c.sea : c.mut, backgroundColor: did ? c.sea : 'transparent', alignItems: 'center', justifyContent: 'center' }}>{did && <Icon name="check" color={c.on} size={16} />}</View>
+              </Btn>
+            ) : <View style={{ width: 26 }} />}
             <T w={sun ? 400 : 500} color={color} style={{ flex: 1 }}>{prayerName(i, day, lang)}</T>
             <T num size={sun ? 16 : 20} w={sun ? 400 : 500} color={color}>{hm(t[p])}</T>
             {sun ? <View style={{ width: 44 }} /> : (
@@ -119,8 +126,17 @@ export default function Home() {
         );
       })}
       <View style={{ padding: 18, gap: 14 }}>
+        <Wide label={L.tracker} onPress={() => router.push('/tracker')} />
         <Wide label={L.month} onPress={() => router.push('/month')} />
         {!r.day && r.until > 60 && <Wide label={L.ramadan} onPress={() => router.push('/ramadan')} />}
+        <View style={{ gap: 8 }}>
+          <T w={600}>{L.nearby}</T>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            {[[L.mosques, L.mosqueQuery], [L.halal, L.halalQuery]].map(([label, q]) => (
+              <View key={label} style={{ flex: 1 }}><Wide label={label} onPress={() => void Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`)} /></View>
+            ))}
+          </View>
+        </View>
         <T size={14} color={c.mut}>{L.foot}</T>
       </View>
     </ScrollView>

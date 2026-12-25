@@ -1,6 +1,6 @@
 # ميقات (Miqat)
 
-تطبيق مواقيت صلاة وقرآن وقبلة للمسلمين بالسويد، بلا إعلانات. Expo SDK 58، لـAndroid وiPhone، بالعربي والسويدي.
+تطبيق مواقيت صلاة وقرآن وقبلة للمسلمين بالسويد، بلا إعلانات. Expo SDK 58، لـAndroid وiPhone، بالعربي والسويدي والإنجليزي.
 
 ## التشغيل
 
@@ -37,6 +37,7 @@ npx eas-cli@latest build --profile production --platform all      # نسخ ال�
 | `src/lib/prayer.ts` | حساب المواقيت والقبلة |
 | `src/lib/schedule.ts` و`notify.ts` | تجهيز وجدولة التنبيهات |
 | `src/lib/ramadan.ts` و`src/app/ramadan.tsx` | رمضان: الإمساكية والصيام والختمة |
+| `src/lib/track.ts` و`src/app/tracker.tsx` | متابعة الصلوات |
 | `src/lib/adhkar.ts` | الأذكار والأدعية مع مصادرها |
 | `modules/miqat-widget` | ودجت Android وزر إيقاف الأذان |
 | `src/lib/i18n.ts` | كل النصوص بالعربي والسويدي |

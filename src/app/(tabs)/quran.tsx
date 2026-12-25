@@ -32,7 +32,7 @@ export default function QuranList() {
           <Btn onPress={() => router.push({ pathname: '/sura/[id]', params: { id: x.n } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 62, borderTopWidth: 1, borderColor: c.line }}>
             <T num w={600} color={c.sea} style={{ width: 34 }}>{x.n}</T>
             <View style={{ flex: 1 }}><T w={600}>{lang === 'ar' ? x.ar : x.sv}</T><T size={14} color={c.mut}>{`${x.m ? L.mecca : L.medina} · ${L.verses(x.v.length)}`}</T></View>
-            {lang === 'sv' && <T size={20}>{x.ar}</T>}
+            {lang !== 'ar' && <T size={20}>{x.ar}</T>}
           </Btn>
         )} />
     </View>

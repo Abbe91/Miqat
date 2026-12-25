@@ -6,6 +6,7 @@ import type { CalcSettings } from './prayer';
 import type { Alert } from './schedule';
 import type { Lang } from './i18n';
 import type { Fasts } from './ramadan';
+import type { Prayed } from './track';
 
 export type State = {
   lang: Lang;
@@ -24,6 +25,7 @@ export type State = {
   /** Minutes before each prayer to remind, or 0. */
   before: number;
   hijriShift: number;
+  prayed: Prayed;
   /** Minutes before fajr to wake for suhoor, in Ramadan only, or 0. */
   suhoor: number;
   /** By Hijri year. */
@@ -39,9 +41,9 @@ export type State = {
 };
 const KEY = 'miqat.v1';
 const initial = (): State => ({
-  lang: getLocales()[0]?.languageCode === 'sv' ? 'sv' : 'ar',
+  lang: getLocales()[0]?.languageCode === 'sv' ? 'sv' : getLocales()[0]?.languageCode === 'ar' ? 'ar' : 'en',
   city: 0, gps: null, method: 0, rule: 0, hanafi: false,
-  adjust: [0, 0, 0, 0, 0, 0], alerts: [0, 2, 0, 0, 0, 0], voice: 0, loud: false, before: 0, hijriShift: 0, suhoor: 0, fasts: {}, khatma: { juz: [], done: 0 }, said: { day: '', n: {} },
+  adjust: [0, 0, 0, 0, 0, 0], alerts: [0, 2, 0, 0, 0, 0], voice: 0, loud: false, before: 0, hijriShift: 0, prayed: {}, suhoor: 0, fasts: {}, khatma: { juz: [], done: 0 }, said: { day: '', n: {} },
   count: 0, rounds: 0, dhikr: 0, lastRead: null,
 });
 

@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { DUAS, forTime } from '../../lib/adhkar';
+import { DUAS, duaIn, forTime, meaning, source } from '../../lib/adhkar';
 import { DHIKR } from '../../lib/content';
 import { useStore } from '../../lib/store';
 import { Btn, Page, Q, Seg, T, useColors, useLang, Wide } from '../../ui/kit';
@@ -34,9 +34,9 @@ function Adhkar({ time }: { time: 'm' | 'e' }) {
         return (
           <Btn key={x.id} onPress={tap} accessibilityLabel={`${x.text}. ${ok ? L.said : `${n} / ${x.count}`}`} style={{ borderWidth: 2, borderColor: ok ? c.sea : c.line, backgroundColor: ok ? c.soft : 'transparent', borderRadius: 16, padding: 14, gap: 8 }}>
             <Q size={22}>{x.text}</Q>
-            {lang === 'sv' && !!x.tr && <T size={15}>{x.tr}</T>}
+            {!!meaning(x, lang) && <T size={15}>{meaning(x, lang)}</T>}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <T size={14} color={c.mut} style={{ flex: 1 }}>{`${lang === 'ar' ? x.srcAr : x.srcSv} · ${L.times(x.count)}`}</T>
+              <T size={14} color={c.mut} style={{ flex: 1 }}>{`${source(x, lang)} · ${L.times(x.count)}`}</T>
               <View style={{ minWidth: 72, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, backgroundColor: ok ? c.sea : c.soft }}>
                 <T num center w={600} color={ok ? c.on : c.sea}>{ok ? L.said : `\u2066${n} / ${x.count}\u2069`}</T>
               </View>
@@ -87,10 +87,10 @@ export default function Dhikr() {
       <Seg items={[L.morning, L.evening, L.dua, L.tasbih]} value={tab} onChange={setTab} />
       {tab === 0 && <Adhkar time="m" />}
       {tab === 1 && <Adhkar time="e" />}
-      {tab === 2 && DUAS.map((d) => (
+      {tab === 2 && DUAS.map((d, i) => (
         <View key={d.ar} style={{ borderTopWidth: 1, borderColor: c.line, paddingTop: 14, gap: 4 }}>
-          <T size={17} w={600}>{lang === 'ar' ? d.ar : d.sv}</T><Q size={23}>{d.text}</Q>
-          {lang === 'sv' && <T>{d.tr}</T>}<T size={14} color={c.mut}>{lang === 'ar' ? d.srcAr : d.srcSv}</T>
+          <T size={17} w={600}>{duaIn(i, lang).title}</T><Q size={23}>{d.text}</Q>
+          {!!duaIn(i, lang).tr && <T>{duaIn(i, lang).tr}</T>}<T size={14} color={c.mut}>{source(d, lang)}</T>
         </View>
       ))}
       {tab === 3 && <Tasbih />}

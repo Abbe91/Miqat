@@ -10,6 +10,7 @@ import { calc, place, useStore } from '../../lib/store';
 import { AdhanVoices } from '../../ui/AdhanVoices';
 import { Btn, Page, Seg, T, useColors, useLang, Wide } from '../../ui/kit';
 
+const LANGS = ['ar', 'sv', 'en'] as const;
 const BEFORE = [0, 10, 15, 30], SUHOOR = [0, 30, 45, 60], SHIFT = [-1, 0, 1];
 
 /** A closed row that opens into a list of choices. */
@@ -67,7 +68,7 @@ export default function Settings() {
   return (
     <Page>
       <T size={26} w={600}>{L.settings}</T>
-      <View style={{ gap: 6 }}><T w={500}>{L.lang}</T><Seg items={['العربية', 'Svenska']} value={lang === 'ar' ? 0 : 1} onChange={(i) => set({ lang: i ? 'sv' : 'ar' })} /></View>
+      <View style={{ gap: 6 }}><T w={500}>{L.lang}</T><Seg items={['العربية', 'Svenska', 'English']} value={LANGS.indexOf(lang)} onChange={(i) => set({ lang: LANGS[i] })} /></View>
       <Pick label={L.city} items={cities} value={s.city} shown={s.city < 0 ? `${place(s).name} (${L.gpsOn})` : cities[s.city]} onChange={(city) => set({ city })} />
       {busy ? <ActivityIndicator color={c.sea} style={{ height: 48 }} /> : <Wide label={L.gps} onPress={locate} />}
       {failed && <T size={14} color={c.hot}>{L.gpsFail}</T>}

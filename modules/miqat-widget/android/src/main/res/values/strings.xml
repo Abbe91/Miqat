@@ -1,4 +1,4 @@
 <resources>
-  <string name="miqat_widget_name">Nästa bön</string>
-  <string name="miqat_widget_about">Tid kvar till nästa bön</string>
+  <string name="miqat_widget_name">Next prayer</string>
+  <string name="miqat_widget_about">Time left until the next prayer</string>
 </resources>

@@ -1,3 +1,5 @@
+import { DUAS_EN, EN } from './adhkar-en';
+import type { Lang } from './i18n';
 import { BASMALA, QURAN } from './content';
 
 /** The Arabic follows the Seen Arabic database (MIT) and the hadith named. Verses come from the Quran data. The Swedish is our own. */
@@ -46,3 +48,8 @@ export const DUAS = [
   { ar: 'عند زيارة المريض', sv: 'När du besöker en sjuk', text: 'لاَ بَأْسَ طَهُورٌ إِنْ شَاءَ اللَّهُ', tr: 'Ingen fara, det är en rening, om Allah vill.', srcAr: 'البخاري', srcSv: 'al-Bukhari' },
   { ar: 'للوالدين', sv: 'För föräldrarna', text: verse(17, 24).split('وَقُل ')[1], tr: 'Ur Koranen 17:24, en bön om barmhärtighet för föräldrarna.', srcAr: 'الإسراء 24', srcSv: 'Koranen 17:24' },
 ];
+
+/** The meaning in the app's language. Arabic needs none. */
+export const meaning = (x: Dhikr, l: Lang) => (l === 'ar' ? undefined : l === 'en' ? EN[x.id] : x.tr);
+export const source = (x: { srcAr: string; srcSv: string }, l: Lang) => (l === 'ar' ? x.srcAr : l === 'en' ? x.srcSv.replace(' och ', ' and ').replace('Koranen', 'Quran') : x.srcSv);
+export const duaIn = (i: number, l: Lang) => (l === 'en' ? { title: DUAS_EN[i][0], tr: DUAS_EN[i][1] } : l === 'sv' ? { title: DUAS[i].sv, tr: DUAS[i].tr } : { title: DUAS[i].ar, tr: undefined });

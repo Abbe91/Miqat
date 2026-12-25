@@ -1,5 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
+import { STR } from './i18n';
 import { planAlerts, type Kind } from './schedule';
 import { calc, place, type State } from './store';
 
@@ -27,8 +28,8 @@ if (native)
 export type Access = 'ok' | 'ask' | 'denied' | 'inexact';
 
 async function channels(s: State) {
-  const ar = s.lang === 'ar';
-  await Notifications.setNotificationCategoryAsync(CATEGORY, [{ identifier: 'stop', buttonTitle: ar ? 'إيقاف الأذان' : 'Stoppa adhan', options: { opensAppToForeground: false } }]);
+  const names = STR[s.lang].channels;
+  await Notifications.setNotificationCategoryAsync(CATEGORY, [{ identifier: 'stop', buttonTitle: names.stop, options: { opensAppToForeground: false } }]);
   if (Platform.OS !== 'android') return;
   const wanted = [true, false].map((fajr) => ({ id: soundChannel(s, fajr), fajr }));
   // Clear out channels for voices no longer chosen, so the phone's settings list stays short.
@@ -36,7 +37,7 @@ async function channels(s: State) {
     if (/^(adhan_|prayer-sound)/.test(c.id) && !wanted.some((w) => w.id === c.id)) await Notifications.deleteNotificationChannelAsync(c.id);
   for (const { id, fajr } of wanted)
     await Notifications.setNotificationChannelAsync(id, {
-      name: fajr ? (ar ? 'أذان الفجر' : 'Adhan för fajr') : ar ? 'الأذان' : 'Adhan',
+      name: fajr ? names.fajr : names.adhan,
       importance: Notifications.AndroidImportance.HIGH,
       sound: soundFile(soundName(s, fajr)),
       audioAttributes: {
@@ -45,12 +46,12 @@ async function channels(s: State) {
       },
     });
   await Notifications.setNotificationChannelAsync(SOON_CHANNEL, {
-    name: ar ? 'تنبيه قبل الصلاة' : 'Påminnelse före bön',
+    name: names.soon,
     importance: Notifications.AndroidImportance.HIGH,
     sound: 'default',
   });
   await Notifications.setNotificationChannelAsync(SILENT_CHANNEL, {
-    name: ar ? 'الصلاة بصمت' : 'Bön utan ljud',
+    name: names.silent,
     importance: Notifications.AndroidImportance.LOW,
     sound: null,
   });

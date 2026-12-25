@@ -29,7 +29,7 @@ export default function Month() {
       <View>
         <View style={{ flexDirection: 'row', paddingBottom: 6 }}>
           <T center size={12} color={c.mut} style={{ width: 30 }}>{L.day}</T>
-          {L.prayers.map((x, i) => <T key={x} center size={12} color={c.mut} numberOfLines={1} maxFontSizeMultiplier={1} style={cell}>{i === 1 && lang === 'sv' ? 'Sol' : x}</T>)}
+          {L.prayers.map((x, i) => <T key={x} center size={12} color={c.mut} numberOfLines={1} maxFontSizeMultiplier={1} style={cell}>{i === 1 && lang !== 'ar' ? (lang === 'sv' ? 'Sol' : 'Sun') : x}</T>)}
         </View>
         {rows.map((r, i) => {
           const on = m === 0 && i + 1 === now.getDate(), color = on ? c.on : c.ink;
