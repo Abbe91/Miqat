@@ -82,6 +82,7 @@ const P: Record<string, string> = {
   bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 20.500h4',
   off: 'M6 16V11a6 6 0 0 1 9-5.200M18 11v5l1.500 2H8M10 20.500h4M4 4l16 16',
   pin: 'M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21zM12 7a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5',
+  moon: 'M20 14.500A8.500 8.500 0 1 1 10 4a6.800 6.800 0 0 0 10 10.500z',
   left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7',
 };
 export function Icon({ name, color, size = 24 }: { name: string; color: string; size?: number }) {

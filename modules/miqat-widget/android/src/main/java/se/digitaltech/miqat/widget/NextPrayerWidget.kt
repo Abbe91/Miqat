@@ -85,11 +85,13 @@ class NextPrayerWidget : AppWidgetProvider() {
         return v
       }
       val clock = SimpleDateFormat("HH:mm", Locale.US)
-      v.setTextViewText(R.id.title, data.title(next.names[next.index]))
+      v.setTextViewText(R.id.title, data.title(next))
       v.setViewVisibility(R.id.left, View.VISIBLE)
       v.setChronometer(R.id.left, SystemClock.elapsedRealtime() + (next.at - System.currentTimeMillis()), null, true)
       v.setChronometerCountDown(R.id.left, true)
-      v.setTextViewText(R.id.at, "\u2068${clock.format(Date(next.at))}\u2069 · \u2068${data.place}\u2069")
+      // While fasting, the afternoon's countdowns also show when the fast ends.
+      val note = if (next.ramadan && next.index in 1..2) "${data.iftar} ${clock.format(Date(next.times[3]))}" else data.place
+      v.setTextViewText(R.id.at, "\u2068${clock.format(Date(next.at))}\u2069 · \u2068$note\u2069")
       if (wide) {
         v.setViewVisibility(R.id.row, View.VISIBLE)
         for (i in CELLS.indices) {

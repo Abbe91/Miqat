@@ -3,13 +3,14 @@ import { useState } from 'react';
 import { ActivityIndicator, Linking, Platform, View } from 'react-native';
 import MiqatWidget from '../../../modules/miqat-widget';
 import { CITIES } from '../../lib/cities';
+import { hijriDate } from '../../lib/i18n';
 import { testAlert } from '../../lib/notify';
 import { hm, PRAYERS, timesFor } from '../../lib/prayer';
 import { calc, place, useStore } from '../../lib/store';
 import { AdhanVoices } from '../../ui/AdhanVoices';
 import { Btn, Page, Seg, T, useColors, useLang, Wide } from '../../ui/kit';
 
-const BEFORE = [0, 10, 15, 30];
+const BEFORE = [0, 10, 15, 30], SUHOOR = [0, 30, 45, 60], SHIFT = [-1, 0, 1];
 
 /** A closed row that opens into a list of choices. */
 function Pick({ label, items, value, shown, onChange }: { label: string; items: string[]; value: number; shown: string; onChange: (i: number) => void }) {
@@ -85,6 +86,10 @@ export default function Settings() {
           <T w={500}>{L.before}</T>
           <Seg items={BEFORE.map((m) => (m ? L.minutes(m) : L.off))} value={Math.max(0, BEFORE.indexOf(s.before))} onChange={(i) => set({ before: BEFORE[i] })} />
         </View>
+        <View style={{ gap: 6 }}>
+          <T w={500}>{`${L.suhoor} (${L.ramadan})`}</T>
+          <Seg items={SUHOOR.map((m) => (m ? L.minutes(m) : L.off))} value={Math.max(0, SUHOOR.indexOf(s.suhoor))} onChange={(i) => set({ suhoor: SUHOOR[i] })} />
+        </View>
         {Platform.OS !== 'web' && <Wide label={note || L.test} onPress={test} />}
       </View>
       {MiqatWidget && (
@@ -109,6 +114,11 @@ export default function Settings() {
       </View>
       <Pick label={L.method} items={L.methods} value={s.method} shown={L.methods[s.method]} onChange={(method) => set({ method })} />
       <View style={{ gap: 6 }}><T w={500}>{L.asr}</T><Seg items={L.asrs} value={s.hanafi ? 1 : 0} onChange={(i) => set({ hanafi: i === 1 })} /></View>
+      <View style={{ gap: 6 }}>
+        <T w={500}>{L.hijriShift}</T><T size={14} color={c.mut}>{L.hijriShiftWhy}</T>
+        <Seg items={['\u2066−1\u2069', '0', '\u2066+1\u2069']} value={SHIFT.indexOf(s.hijriShift)} onChange={(i) => set({ hijriShift: SHIFT[i] })} />
+        <T size={14} color={c.sea}>{hijriDate(now, lang, s.hijriShift)}</T>
+      </View>
       <View>
         <T w={500}>{L.adjust}</T><T size={14} color={c.mut}>{L.adjustWhy}</T>
         {PRAYERS.map((p, i) => i === 1 ? null : (

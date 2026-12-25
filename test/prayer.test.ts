@@ -5,6 +5,7 @@ import { CITIES } from '../src/lib/cities';
 import { planAlerts, type Alert } from '../src/lib/schedule';
 import { hijriDate, longDate, prayerName } from '../src/lib/i18n';
 import { ADHKAR, DUAS, forTime } from '../src/lib/adhkar';
+import { fastCount, isRamadan, JUZ, ramadan, ramadanNow } from '../src/lib/ramadan';
 import { QURAN } from '../src/lib/content';
 import { widgetData } from '../src/lib/widget';
 import quran from '../src/data/quran.json';
@@ -42,7 +43,7 @@ test('minute adjustments and Hanafi asr apply', () => {
   assert.ok(timesFor(day(2027, 4, 1), { ...base, hanafi: true }).asr > timesFor(day(2027, 4, 1), base).asr);
 });
 test('iPhone plan stays under 64 notifications, in order, and respects switches', () => {
-  const s = { ...base, lang: 'ar' as const, before: 0, alerts: [0, 2, 1, 0, 0, 0] as Alert[] };
+  const s = { ...base, lang: 'ar' as const, before: 0, suhoor: 0, alerts: [0, 2, 1, 0, 0, 0] as Alert[] };
   for (const now of [new Date(2026, 11, 25, 9), new Date(2027, 5, 21, 0, 5)]) {
     const p = planAlerts(now, s, 'x', 14, 62);
     assert.equal(p.length, 62);
@@ -84,17 +85,17 @@ test('widget data starts before now, covers weeks, and names Friday', () => {
   assert.ok(d.days[1].friday && !d.days[0].friday);
 });
 test('only fajr gets the fajr adhan', () => {
-  const p = planAlerts(new Date(2026, 11, 25, 9), { ...base, lang: 'sv', before: 0, alerts: [0, 2, 0, 0, 0, 0] }, 'x', 3, 62).slice(0, -1);
+  const p = planAlerts(new Date(2026, 11, 25, 9), { ...base, lang: 'sv', before: 0, suhoor: 0, alerts: [0, 2, 0, 0, 0, 0] }, 'x', 3, 62).slice(0, -1);
   assert.ok(p.every((x) => (x.kind === 'fajr') === x.title.includes('Fajr')) && p.some((x) => x.kind === 'fajr'));
 });
 test('reminders come before their prayer, only for prayers that alert', () => {
-  const p = planAlerts(new Date(2026, 11, 25, 9), { ...base, lang: 'sv', before: 15, alerts: [0, 2, 0, 0, 2, 0] }, 'x', 3, 62).slice(0, -1);
+  const p = planAlerts(new Date(2026, 11, 25, 9), { ...base, lang: 'sv', before: 15, suhoor: 0, alerts: [0, 2, 0, 0, 2, 0] }, 'x', 3, 62).slice(0, -1);
   assert.equal(p[0].title, 'Jumuah om 15 minuter');
   assert.equal(hm(p[0].at), '11:58');
   assert.ok(p.every((x, i) => x.kind !== 'soon' || +p[i + 1].at - +x.at === 15 * 6e4));
   assert.ok(!p.some((x) => x.title.includes('Maghrib')));
   // Inside the last 15 minutes the reminder is already past.
-  assert.equal(planAlerts(new Date(2026, 11, 25, 12, 5), { ...base, lang: 'sv', before: 15, alerts: [0, 2, 0, 0, 0, 0] }, 'x', 1, 62)[0].kind, 'adhan');
+  assert.equal(planAlerts(new Date(2026, 11, 25, 12, 5), { ...base, lang: 'sv', before: 15, suhoor: 0, alerts: [0, 2, 0, 0, 0, 0] }, 'x', 1, 62)[0].kind, 'adhan');
 });
 test('Kiruna changes steadily through the polar night and the midnight sun', () => {
   const s = { ...base, lat: 67.8558, lon: 20.2253 };
@@ -125,4 +126,39 @@ test('Quran text only uses marks the font can draw', () => {
   assert.equal((all.match(/[\u08F0-\u08F2]/g) ?? []).length > 6600, true);
   const letters = (t: string) => t.replace(/[\u0656\u0657\u065E\u08F0-\u08F2]/g, '');
   quran.forEach((s, i) => s.v.forEach((v, j) => assert.equal(letters(QURAN[i].v[j]), letters(v))));
+});
+test('Ramadan 1448 begins 8 February 2027, and moves with the correction', () => {
+  assert.equal(ramadan(1448).start.toDateString(), 'Mon Feb 08 2027');
+  assert.equal(ramadan(1448, 1).start.toDateString(), 'Sun Feb 07 2027');
+  assert.equal(ramadan(1448, -1).start.toDateString(), 'Tue Feb 09 2027');
+  const at = (m: number, d: number, shift = 0) => { const r = ramadanNow(new Date(2027, m - 1, d, 0, 5), shift); return [r.year, r.day, r.until]; };
+  assert.deepEqual(at(2, 7), [1448, 0, 1]);
+  assert.deepEqual(at(2, 8), [1448, 1, 0]);
+  assert.deepEqual(at(2, 8, -1), [1448, 0, 1]);
+  assert.deepEqual(at(3, 8), [1448, 29, 0]);
+  assert.equal(at(3, 9)[0], 1449);
+  assert.equal(ramadanNow(new Date(2026, 11, 25)).until, 45);
+  assert.ok(isRamadan(new Date(2027, 1, 8, 23, 59)) && !isRamadan(new Date(2027, 1, 7, 23, 59)));
+});
+test('suhoor reminder and iftar title only in Ramadan', () => {
+  const s = { ...base, lang: 'sv' as const, before: 0, suhoor: 45, alerts: [2, 2, 2, 2, 0, 2] as Alert[] };
+  const inside = planAlerts(new Date(2027, 1, 10, 0, 30), s, 'x', 1, 62);
+  assert.deepEqual(inside.slice(0, 2).map((x) => x.title), ['Suhur: 45 minuter till fajr', 'Dags för iftar och maghrib']);
+  assert.equal(+timesFor(new Date(2027, 1, 10, 12), base).fajr - +inside[0].at, 45 * 6e4);
+  assert.equal(planAlerts(new Date(2027, 3, 10, 0, 30), s, 'x', 1, 62)[0].title, 'Det är dags för Maghrib');
+});
+test('Umm al-Qura isha is two hours after maghrib in Ramadan only', () => {
+  const gap = (d: Date) => { const t = timesFor(d, { ...base, method: 2 }); return (+t.isha - +t.maghrib) / 6e4; };
+  assert.equal(gap(new Date(2027, 1, 10, 12)), 120);
+  assert.equal(gap(new Date(2027, 0, 10, 12)), 90);
+});
+test('fasting tally and juz starts', () => {
+  assert.deepEqual(fastCount({ days: { 1: 1, 2: 2, 3: 2 }, made: 1 }), { fasted: 1, owed: 1 });
+  assert.deepEqual(fastCount(undefined), { fasted: 0, owed: 0 });
+  assert.equal(JUZ.length, 30);
+  assert.ok(JUZ.every(([a, v], i) => QURAN[a - 1].v[v - 1] && (!i || a > JUZ[i - 1][0] || v > JUZ[i - 1][1])));
+});
+test('widget marks Ramadan days', () => {
+  const d = widgetData(new Date(2027, 1, 8, 9), base, 'ar', 'x');
+  assert.deepEqual(d.days.slice(0, 3).map((x) => x.ramadan), [false, true, true]);
 });

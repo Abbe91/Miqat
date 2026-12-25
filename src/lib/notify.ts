@@ -89,7 +89,7 @@ export function syncAlerts(s: State) {
     if (id !== latest || !(await Notifications.getPermissionsAsync()).granted) return;
     await channels(s);
     await Notifications.cancelAllScheduledNotificationsAsync();
-    for (const p of planAlerts(new Date(), { ...calc(s), alerts: s.alerts, lang: s.lang, before: s.before }, place(s).name, DAYS, MAX)) {
+    for (const p of planAlerts(new Date(), { ...calc(s), alerts: s.alerts, lang: s.lang, before: s.before, suhoor: s.suhoor }, place(s).name, DAYS, MAX)) {
       if (id !== latest) return;
       await Notifications.scheduleNotificationAsync({
         content: { title: p.title, body: p.body, ...how(s, p.kind).content },

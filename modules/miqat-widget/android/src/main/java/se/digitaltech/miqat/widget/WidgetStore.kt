@@ -4,7 +4,7 @@ import android.content.Context
 import org.json.JSONObject
 
 /** The next prayer, and the five prayers of the day it belongs to. */
-data class NextPrayer(val index: Int, val at: Long, val names: List<String>, val times: List<Long>)
+data class NextPrayer(val index: Int, val at: Long, val names: List<String>, val times: List<Long>, val ramadan: Boolean)
 
 /** What the app last sent: names, texts and prayer times for the coming weeks. */
 class WidgetData(private val json: JSONObject) {
@@ -12,8 +12,17 @@ class WidgetData(private val json: JSONObject) {
   val place: String = json.optString("place")
   val open: String = json.optString("open")
 
-  /** "%s" is the prayer's name. */
-  fun title(name: String) = json.optString("title").replace("%s", name)
+  val iftar: String = json.optString("iftar")
+
+  /** "%s" is the prayer's name. In Ramadan fajr and maghrib have titles of their own. */
+  fun title(next: NextPrayer): String {
+    val own = if (!next.ramadan) "" else when (next.index) {
+      0 -> json.optString("fajr")
+      3 -> json.optString("maghrib")
+      else -> ""
+    }
+    return own.ifEmpty { json.optString("title").replace("%s", next.names[next.index]) }
+  }
 
   fun next(now: Long): NextPrayer? {
     val days = json.getJSONArray("days")
@@ -23,7 +32,7 @@ class WidgetData(private val json: JSONObject) {
       val index = times.indexOfFirst { it > now }
       if (index < 0) continue
       val names = json.getJSONArray(if (day.optBoolean("friday")) "friday" else "names")
-      return NextPrayer(index, times[index], List(names.length()) { names.getString(it) }, times)
+      return NextPrayer(index, times[index], List(names.length()) { names.getString(it) }, times, day.optBoolean("ramadan"))
     }
     return null
   }

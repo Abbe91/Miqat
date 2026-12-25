@@ -1,3 +1,4 @@
+import umalqura from '@umalqura/core';
 import { CalculationMethod, Coordinates, HighLatitudeRule, Madhab, PolarCircleResolution, PrayerTimes, Qibla } from 'adhan';
 
 export const PRAYERS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
@@ -16,6 +17,8 @@ export type CalcSettings = {
   hanafi: boolean;
   /** Minutes added to each time, in PRAYERS order. */
   adjust: number[];
+  /** Days added to the Umm al-Qura calendar. */
+  hijriShift?: number;
 };
 export type DayTimes = Record<Prayer, Date>;
 
@@ -42,6 +45,8 @@ function solve(day: Date, s: CalcSettings) {
   p.highLatitudeRule = HighLatitudeRule[RULES[s.rule]];
   p.madhab = s.hanafi ? Madhab.Hanafi : Madhab.Shafi;
   p.polarCircleResolution = PolarCircleResolution.Unresolved;
+  // Umm al-Qura puts isha two hours after maghrib in Ramadan, instead of one and a half.
+  if (METHODS[s.method] === 'UmmAlQura' && umalqura(dayAt(day, s.hijriShift ?? 0)).hm === 9) p.adjustments.isha = 30;
   const t = new PrayerTimes(new Coordinates(s.lat, s.lon), day, p);
   const [fajr, sunrise, asr, maghrib, isha] = [t.fajr, t.sunrise, t.asr, t.maghrib, t.isha].map((x) => (+x - +t.dhuhr) / 6e4);
   return { noon: t.dhuhr, at: fajr < sunrise && sunrise < 0 && maghrib > 0 && isha > maghrib ? { fajr, sunrise, asr, maghrib, isha } : null };

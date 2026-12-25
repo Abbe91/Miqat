@@ -5,6 +5,7 @@ import { CITIES } from './cities';
 import type { CalcSettings } from './prayer';
 import type { Alert } from './schedule';
 import type { Lang } from './i18n';
+import type { Fasts } from './ramadan';
 
 export type State = {
   lang: Lang;
@@ -22,6 +23,13 @@ export type State = {
   loud: boolean;
   /** Minutes before each prayer to remind, or 0. */
   before: number;
+  hijriShift: number;
+  /** Minutes before fajr to wake for suhoor, in Ramadan only, or 0. */
+  suhoor: number;
+  /** By Hijri year. */
+  fasts: Fasts;
+  /** Juz read in the current round, and rounds finished. */
+  khatma: { juz: number[]; done: number };
   /** Today's morning and evening adhkar: how many times each has been said. */
   said: { day: string; n: Record<string, number> };
   count: number;
@@ -33,7 +41,7 @@ const KEY = 'miqat.v1';
 const initial = (): State => ({
   lang: getLocales()[0]?.languageCode === 'sv' ? 'sv' : 'ar',
   city: 0, gps: null, method: 0, rule: 0, hanafi: false,
-  adjust: [0, 0, 0, 0, 0, 0], alerts: [0, 2, 0, 0, 0, 0], voice: 0, loud: false, before: 0, said: { day: '', n: {} },
+  adjust: [0, 0, 0, 0, 0, 0], alerts: [0, 2, 0, 0, 0, 0], voice: 0, loud: false, before: 0, hijriShift: 0, suhoor: 0, fasts: {}, khatma: { juz: [], done: 0 }, said: { day: '', n: {} },
   count: 0, rounds: 0, dhikr: 0, lastRead: null,
 });
 
@@ -71,5 +79,5 @@ export function place(s: State) {
 }
 export function calc(s: State): CalcSettings {
   const { lat, lon } = place(s);
-  return { lat, lon, method: s.method, rule: s.rule, hanafi: s.hanafi, adjust: s.adjust };
+  return { lat, lon, method: s.method, rule: s.rule, hanafi: s.hanafi, adjust: s.adjust, hijriShift: s.hijriShift };
 }

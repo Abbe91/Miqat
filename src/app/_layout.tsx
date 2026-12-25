@@ -18,7 +18,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 /** Keeps the scheduled notifications and the widget in step with the settings, and renews them each time the app opens. */
 function Alerts() {
   const { s } = useStore();
-  const key = JSON.stringify([s.lang, s.city, s.gps, s.method, s.rule, s.hanafi, s.adjust, s.alerts, s.voice, s.loud, s.before]);
+  const key = JSON.stringify([s.lang, s.city, s.gps, s.method, s.rule, s.hanafi, s.adjust, s.alerts, s.voice, s.loud, s.before, s.suhoor, s.hijriShift]);
   useEffect(() => {
     const sync = () => {
       syncAlerts(s);
