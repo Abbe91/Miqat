@@ -1,14 +1,17 @@
 {
   "expo": {
     "name": "Miqat",
-    "slug": "miqat",
+    "slug": "abbe",
     "scheme": "miqat",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "extra": {
-      "supportsRTL": false
+      "supportsRTL": false,
+      "eas": {
+        "projectId": "457b5e1c-251f-4710-b46c-1264c434c626"
+      }
     },
     "ios": {
       "bundleIdentifier": "se.digitaltech.miqat",
@@ -72,6 +75,7 @@
           "motionUsagePermission": false
         }
       ]
-    ]
+    ],
+    "owner": "abdullahaboalhaijjas-team"
   }
 }
