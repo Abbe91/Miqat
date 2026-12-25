@@ -1,0 +1,67 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getLocales } from 'expo-localization';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { CITIES } from './cities';
+import type { CalcSettings } from './prayer';
+import type { Alert } from './schedule';
+import type { Lang } from './i18n';
+
+export type State = {
+  lang: Lang;
+  /** Index in CITIES, or -1 for the phone's own location. */
+  city: number;
+  gps: { lat: number; lon: number; name: string } | null;
+  method: number;
+  rule: number;
+  hanafi: boolean;
+  adjust: number[];
+  alerts: Alert[];
+  count: number;
+  rounds: number;
+  dhikr: number;
+  lastRead: { sura: number; verse: number } | null;
+};
+const KEY = 'miqat.v1';
+const initial = (): State => ({
+  lang: getLocales()[0]?.languageCode === 'sv' ? 'sv' : 'ar',
+  city: 0, gps: null, method: 0, rule: 0, hanafi: false,
+  adjust: [0, 0, 0, 0, 0, 0], alerts: [0, 2, 0, 0, 0, 0],
+  count: 0, rounds: 0, dhikr: 0, lastRead: null,
+});
+
+type Store = { s: State; set: (patch: Partial<State>) => void };
+const Ctx = createContext<Store | null>(null);
+
+export function StoreProvider({ children, onReady }: { children: ReactNode; onReady: () => void }) {
+  const [s, setS] = useState<State | null>(null);
+  const loaded = useRef(false);
+  useEffect(() => {
+    AsyncStorage.getItem(KEY)
+      .then((raw) => setS({ ...initial(), ...(raw ? JSON.parse(raw) : {}) }))
+      .catch(() => setS(initial()))
+      .finally(onReady);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!s) return;
+    if (loaded.current) AsyncStorage.setItem(KEY, JSON.stringify(s)).catch(() => {});
+    loaded.current = true;
+  }, [s]);
+  const set = useCallback((patch: Partial<State>) => setS((old) => (old ? { ...old, ...patch } : old)), []);
+  return s ? <Ctx.Provider value={{ s, set }}>{children}</Ctx.Provider> : null;
+}
+export function useStore() {
+  const v = useContext(Ctx);
+  if (!v) throw new Error('useStore needs StoreProvider');
+  return v;
+}
+
+export function place(s: State) {
+  if (s.city < 0 && s.gps) return s.gps;
+  const c = CITIES[s.city] ?? CITIES[0];
+  return { lat: c.lat, lon: c.lon, name: s.lang === 'ar' ? c.ar : c.sv };
+}
+export function calc(s: State): CalcSettings {
+  const { lat, lon } = place(s);
+  return { lat, lon, method: s.method, rule: s.rule, hanafi: s.hanafi, adjust: s.adjust };
+}
